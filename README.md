@@ -1,63 +1,40 @@
-# Digital License Royalty Auditor (DLRA.SYS)
+# Royalty Auditor
 
-**A high-fidelity Audit Intelligence platform for detecting streaming royalty leakage at scale.**
+Finds the money streaming platforms owe but don't pay. Royalty Auditor checks 100k+ play logs against tiered licensing contracts and flags underpayments, expired licenses and plays in territories a contract doesn't cover.
 
-Digital License Royalty Auditor (DLRA) is a full-stack application designed to solve the "Financial Leakage" problem in digital media. By cross-references multi-million record telemetry streams (100k+ logs) against complex, tiered royalty contracts, it identifies precisely where revenue is lost due to misapplied terms, expired licenses, or territorial violations.
+**Live:** [digital-license-royalty-auditor-rabs77fzt.vercel.app](https://digital-license-royalty-auditor-rabs77fzt.vercel.app/)
 
----
+<!-- Add a screenshot of the audit dashboard here -->
 
-## Architecture: The Agentic Core
+## How an audit runs
 
-Unlike a simple filter, DLRA uses a **Multi-Agent Audit Engine** in Python. The `AuditOrchestrator` simulates a pipeline of specialized agents:
+Each audit is a pipeline of single-purpose agents, orchestrated by `AuditOrchestrator`:
 
-1.  **ContractReaderAgent**: Parses legal text literals into compliance logic.
-2.  **UsageAgent**: Aggregates raw telemetry (SQL-optimized) for content assets.
-3.  **RoyaltyAgent**: Applies blended tier pricing & Minimum Guarantees (MGs).
-4.  **AuditAgent**: Cross-checks expected vs. remitted payments from the ledger.
-5.  **ViolationAgent**: Identifies territorial breaches & expired-license windows.
+| Agent | Job |
+|:--|:--|
+| `ContractReaderAgent` | turns contract text into machine-checkable terms |
+| `UsageAgent` | aggregates raw play logs per asset (in SQL) |
+| `RoyaltyAgent` | applies tiered rates and minimum guarantees |
+| `AuditAgent` | compares what was owed against what the ledger shows was paid |
+| `ViolationAgent` | flags expired-license and out-of-territory plays |
 
-### Technical Stack
-- **Backend**: FastAPI (Python 3.10+) + SQLAlchemy (SQLite)
-- **Frontend**: React 18 + Vite + Framer Motion (Glassmorphism UI)
-- **AI Integration**: Anthropic Claude-3 (Strategic Risk Analysis)
-- **Data Engineering**: Custom Synthetic Generator (NumPy/Faker)
+## API
 
----
+`POST /api/audit/run` runs an audit. Read endpoints: `/api/stats`, `/api/contracts`, `/api/logs`, `/api/payments`, `/api/audit-results`, `/api/violations`, `/api/traces`, `/api/usage/aggregation`. Setup: `/api/setup/generate`, `/api/setup/seed`.
 
-## Quick Setup (Zero-Config)
+## Stack
 
-### 1. Data Intelligence Setup
-Generate the 100k+ record synthetic dataset and seed the SQLite database:
+`FastAPI` `SQLAlchemy` `SQLite` · `NumPy` `Faker` · `React 18` `Vite` `TanStack Query` `Recharts` · `Vercel`
+
+## Run locally
+
 ```bash
-# Install dependencies
 pip install -r requirements.txt
+python generate_data.py              # 100k+ synthetic logs → SQLite
+uvicorn api.index:app --reload       # http://localhost:8000
 
-# Generate 100k+ streaming logs & seed SQLite
-python generate_data.py
-```
-
-### 2. Backend Ignition
-Launch the FastAPI server (Architecture is Vercel-ready with `/tmp` persistence):
-```bash
-# Start the API server
-uvicorn api.index:app --reload
-```
-
-### 3. Frontend Terminal
-The frontend uses a precision-grade "Bloomberg meets VS Code" design system:
-```bash
 cd frontend
 npm install
+cp .env.example .env                 # VITE_API_BASE_URL
 npm run dev
 ```
-
----
-
-## Internship Demo Strategy
-
-For a complete walkthrough of how to pitch this project in an interview, refer to the:
-[**INTERVIEW_GUIDE.md**](file:///d:/Projects/Cognify/digital_license_royalty_auditor/INTERVIEW_GUIDE.md)
-
----
-
-*Built with precision for the 2026 Engineering Cohort - Cognify Labs.*
